@@ -49,12 +49,9 @@ The PySpark transformation splits raw nested Deezer API responses into three ana
 
 ```text
 deezer-spark-data-pipeline/
-├── lambda_extract/
-│   └── deezer_extract_lambda.py      # AWS Lambda script to fetch Deezer API JSON to S3
-├── glue_transform/
-│   └── deezer_spark_transform.py     # AWS Glue PySpark job to flatten JSON & output CSVs
-├── snowflake/
-│   └── snowpipe_setup.sql            # Storage integration, stages, tables, and Snowpipe DDL
+├── deezer_lambda_extraction.py      # AWS Lambda script to fetch Deezer API JSON to S3
+├── deezer_spark_transform.py     # AWS Glue PySpark job to flatten JSON & output CSVs
+├── deezer_db.sql            # Storage integration, stages, tables, and Snowpipe DDL
 ├── project_architecture.jpeg         # End-to-end architecture diagram
 └── README.md
 ```
@@ -95,7 +92,7 @@ While lightweight Python scripts on AWS Lambda work well for small payloads, run
 ## Setup & Deployment
 
 1. **S3 Bucket Setup:** Create an S3 bucket with `raw_data/to_processed/` and `transformed_data/{album,artist,songs}/` prefixes.
-2. **Deploy Extraction Lambda:** Package `deezer_extract_lambda.py` with the `requests` layer, attach an IAM role with `s3:PutObject` permissions, and add a daily CloudWatch schedule trigger.
+2. **Deploy Extraction Lambda:** Package `deezer_lambda_extraction.py` with the `requests` layer, attach an IAM role with `s3:PutObject` permissions, and add a daily CloudWatch schedule trigger.
 3. **Configure AWS Glue Job:** Upload `deezer_spark_transform.py` to AWS Glue (Glue 4.0 / Spark 3.3+), assign S3 read/write IAM permissions, and configure an S3 event trigger on `raw_data/to_processed/`.
-4. **Initialize Snowflake & Snowpipe:** Execute `snowflake/snowpipe_setup.sql` to create target tables, stages, and pipes, then copy the Snowpipe SQS ARN into your S3 bucket's event notifications.
+4. **Initialize Snowflake & Snowpipe:** Execute `deezer_db.sql` to create target tables, stages, and pipes, then copy the Snowpipe SQS ARN into your S3 bucket's event notifications.
 5. **Connect Power BI:** Connect Power BI Desktop to your Snowflake warehouse to visualize top artists, track popularity rankings, and release trends.
